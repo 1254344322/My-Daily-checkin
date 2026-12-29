@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>日常打卡</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --line:#EDF1F6;
+    --text:#0F172A;
+    --muted:#8A94A6;
+    --primary:#2F6BFF;
+    --primary-soft:#EAF1FF;
+    --green:#12B76A;
+    --green-soft:#E7F8F0;
+    --red:#F04438;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:#fff;color:var(--text);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,p{margin:0;}
+  button{font-family:inherit;}
+
+  /* ============ 布局 ============ */
+  .app{
+    max-width:1080px;margin:0 auto;
+    padding:20px 16px calc(104px + env(safe-area-inset-bottom));
+  }
+  #view{display:grid;gap:14px;}
+
+  /* ============ 首页头部 ============ */
+  .home-head{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:4px 2px 2px;
+  }
+  .date-line{font-size:13px;color:var(--muted);}
+  .home-title{font-size:22px;font-weight:700;letter-spacing:-.5px;margin-top:2px;}
+  .home-sub{font-size:13px;color:var(--muted);margin-top:6px;}
+
+  .ring{position:relative;width:64px;height:64px;flex:none;}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+  .ring circle{fill:none;stroke-width:3.2;}
+  .ring-bg{stroke:#EEF2F7;}
+  .ring-fg{
+    stroke:var(--primary);stroke-linecap:round;
+    stroke-dasharray:100;
+    stroke-dashoffset:calc(100 - var(--p));
+    transition:stroke-dashoffset .45s cubic-bezier(.4,0,.2,1);
+  }
+  .ring-text{
+    position:absolute;inset:0;display:grid;place-items:center;
+    font-size:13px;font-weight:700;color:var(--primary);
+  }
+
+  /* ============ 首页网格 ============ */
+  .home-wrap{display:grid;gap:14px;}
+  .col-left{display:grid;gap:14px;align-content:start;}
+  .col-right{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;}
+
+  @media (min-width:900px){
+    .home-wrap{grid-template-columns:1fr 1fr;align-items:start;}
+  }
+
+  /* ============ 卡片 ============ */
+  .card{
+    background:#fff;border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px;
+  }
+  .card-head{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;margin-bottom:12px;
+  }
+  .card-head h3{font-size:15px;font-weight:600;}
+  .badge{
+    font-size:12px;color:var(--muted);background:#F4F7FB;
+    border-radius:999px;padding:3px 9px;white-space:nowrap;
+  }
+  .badge.ok{background:var(--green-soft);color:var(--green);font-weight:600;}
+
+  /* 小卡片（健身 / 记账） */
+  .card.mini{display:flex;flex-direction:column;}
+  .mini-ico{font-size:16px;}
+  .mini-big{font-size:26px;font-weight:700;letter-spacing:-1px;line-height:1.1;}
+  .mini-big .unit{font-size:13px;font-weight:500;color:var(--muted);margin-left:2px;}
+  .mini-sub{font-size:12px;color:var(--muted);margin:5px 0 14px;}
+  .card.mini .btn{margin-top:auto;}
+
+  /* ============ 按钮 ============ */
+  .btn{
+    border:0;border-radius:12px;padding:12px 16px;
+    font-size:14px;font-weight:600;cursor:pointer;
+    transition:transform .15s,background .15s;
+  }
+  .btn:active{transform:scale(.975);}
+  .btn.primary{background:var(--primary);color:#fff;}
+  .btn.primary:active{background:#1F55D8;}
+  .btn.block{width:100%;}
+
+  .link-btn{
+    border:0;background:none;color:var(--primary);
+    font-size:13px;font-weight:600;padding:0;cursor:pointer;
+  }
+  .card-foot{margin-top:12px;}
+
+  /* ============ 习惯胶囊 ============ */
+  .habit-chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .habit-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    border:1px solid #E6ECF4;background:#fff;color:#334155;
+    border-radius:999px;padding:8px 14px;font-size:14px;
+    cursor:pointer;transition:.18s;
+  }
+  .habit-chip:active{transform:scale(.96);}
+  .habit-chip.on{
+    background:var(--primary-soft);border-color:#BFD4FF;
+    color:var(--primary);font-weight:600;
+  }
+  .hc-emoji{font-size:14px;}
+  .hc-tick{font-size:12px;font-weight:700;}
+
+  /* ============ 进度条 ============ */
+  .bar{height:8px;border-radius:999px;background:#EEF2F7;overflow:hidden;}
+  .bar i{
+    display:block;height:100%;border-radius:999px;
+    background:linear-gradient(90deg,#5B93FF,#2F6BFF);
+    transition:width .4s cubic-bezier(.4,0,.2,1);
+  }
+  .bar.big{height:12px;}
+
+  /* ============ 喝水按钮 ============ */
+  .water-actions{display:flex;gap:8px;margin-top:14px;}
+  .w-btn{
+    flex:1;border:1px solid #E6ECF4;background:#fff;
+    border-radius:12px;padding:12px 0;font-size:14px;font-weight:600;
+    color:var(--primary);cursor:pointer;transition:.15s;
+  }
+  .w-btn:active{transform:scale(.97);background:var(--primary-soft);}
+  .w-btn.ghost{color:var(--muted);}
+
+  /* ============ 页面标题 ============ */
+  .page-head{padding:4px 2px 0;}
+  .page-head h2{font-size:20px;font-weight:700;letter-spacing:-.4px;}
+  .page-head .sub{font-size:13px;color:var(--muted);margin-top:3px;}
+
+  /* ============ 表单 ============ */
+  .form{display:grid;gap:13px;}
+  .field{display:grid;gap:6px;}
+  .field label{font-size:12px;color:var(--muted);font-weight:500;}
+  .field input,.field select{
+    width:100%;border:1px solid #E6ECF4;border-radius:12px;
+    padding:12px;font-size:15px;font-family:inherit;
+    color:var(--text);background:#fff;outline:none;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .field input:focus,.field select:focus{
+    border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,107,255,.1);
+  }
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+  /* ============ 选择胶囊组 ============ */
+  .chip-group{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    border:1px solid #E6ECF4;background:#fff;color:#475569;
+    border-radius:999px;padding:8px 14px;font-size:14px;
+    cursor:pointer;transition:.15s;
+  }
+  .chip:active{transform:scale(.96);}
+  .chip.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600;}
+
+  /* ============ 列表 ============ */
+  .list{list-style:none;margin:0;padding:0;display:grid;gap:10px;}
+  .list-row{
+    position:relative;padding:12px 36px 12px 12px;
+    border:1px solid var(--line);border-radius:14px;background:#fff;
+  }
+  .lr-main{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;}
+  .lr-sub{font-size:12px;color:var(--muted);margin-top:3px;}
+  .lr-note{font-size:12px;color:#64748B;margin-top:4px;}
+  .icon-del{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    border:0;background:none;color:#CBD5E1;font-size:15px;
+    cursor:pointer;padding:8px;line-height:1;
+  }
+  .icon-del:active{color:var(--red);}
+
+  .tag{
+    font-size:11px;background:var(--primary-soft);color:var(--primary);
+    border-radius:6px;padding:2px 7px;font-weight:600;flex:none;
+  }
+  .tag.income{background:var(--green-soft);color:var(--green);}
+
+  .empty{font-size:13px;color:var(--muted);padding:10px 2px;}
+
+  /* ============ 喝水详情 ============ */
+  .wh-num{display:flex;align-items:baseline;gap:6px;}
+  .wh-num strong{font-size:38px;font-weight:700;letter-spacing:-1.5px;line-height:1;}
+  .wh-num span{font-size:14px;color:var(--muted);}
+  .wh-tip{font-size:13px;color:var(--muted);margin:10px 0 0;}
+  .goal-row{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);}
+  .goal-row input{
+    flex:1;border:1px solid #E6ECF4;border-radius:12px;
+    padding:12px;font-size:15px;font-family:inherit;outline:none;
+  }
+  .goal-row input:focus{border-color:var(--primary);}
+
+  /* ============ 统计 ============ */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .stat-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff;}
+  .stat-num{font-size:24px;font-weight:700;letter-spacing:-.5px;line-height:1.2;}
+  .stat-num .unit{font-size:12px;color:var(--muted);font-weight:500;margin-left:2px;}
+  .stat-label{font-size:12px;color:var(--muted);margin-top:5px;}
+
+  .bars{display:flex;align-items:flex-end;gap:8px;height:96px;}
+  .bars .b{
+    flex:1;height:100%;display:flex;flex-direction:column;
+    align-items:center;justify-content:flex-end;gap:6px;
+  }
+  .bars .b i{display:block;width:100%;border-radius:6px;background:#E9EEF6;transition:height .3s;}
+  .bars .b i.on{background:var(--primary);}
+  .bars .b span{font-size:11px;color:var(--muted);line-height:1;}
+
+  /* ============ 底部导航 ============ */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    display:flex;
+    background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);
+    padding:6px 0 calc(6px + env(safe-area-inset-bottom));
+  }
+  .tabbar button{
+    flex:1;border:0;background:none;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:6px 0;color:var(--muted);font-size:11px;
+    transition:color .15s;
+  }
+  .tabbar button .ico{font-size:19px;line-height:1;}
+  .tabbar button.active{color:var(--primary);font-weight:600;}
+  .tabbar button.active .ico{transform:translateY(-1px);}
+
+  @media (min-width:900px){
+    .app{padding-top:28px;}
+    .tabbar{
+      left:50%;right:auto;transform:translateX(-50%);
+      bottom:18px;border:1px solid var(--line);border-radius:999px;
+      padding:6px 10px;
+      box-shadow:0 10px 30px rgba(16,24,40,.08);
+    }
+    .tabbar button{min-width:76px;}
+  }
+
+  /* ============ Toast ============ */
+  .toast{
+    position:fixed;left:50%;bottom:110px;
+    transform:translate(-50%,10px);
+    background:#0F172A;color:#fff;
+    padding:10px 18px;border-radius:12px;font-size:14px;
+    opacity:0;transition:.25s;z-index:100;pointer-events:none;
+    white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <main id="view"></main>
+</div>
+
+<nav class="tabbar" id="tabbar">
+  <button data-action="goto" data-page="home"><span class="ico">🏠</span>首页</button>
+  <button data-action="goto" data-page="habits"><span class="ico">✅</span>习惯</button>
+  <button data-action="goto" data-page="water"><span class="ico">💧</span>喝水</button>
+  <button data-action="goto" data-page="workout"><span class="ico">💪</span>健身</button>
+  <button data-action="goto" data-page="money"><span class="ico">💰</span>记账</button>
+  <button data-action="goto" data-page="stats"><span class="ico">📊</span>统计</button>
+</nav>
+
+<script>
+/* =========================================================
+   1. 工具函数
+   ========================================================= */
+const pad2 = n => String(n).padStart(2, '0');
+const fmtDate = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const todayStr = () => fmtDate(new Date());
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+const fmtMoney = n => {
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  return Number.isInteger(v) ? String(v) : v.toFixed(2);
+};
+
+const dateLabel = ds => {
+  const [y, m, d] = ds.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return `${y}年${m}月${d}日 星期${'日一二三四五六'[dt.getDay()]}`;
+};
+
+const shortDate = ds => {
+  const [, m, d] = ds.split('-').map(Number);
+  return `${m}月${d}日`;
+};
+
+/* 本周（周一 ~ 周日）日期数组 */
+function weekDates() {
+  const now = new Date();
+  const dow = (now.getDay() + 6) % 7;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow);
+  const arr = [];
+  for (let i = 0; i < 7; i++) {
+    arr.push(fmtDate(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)));
+  }
+  return arr;
+}
+
+/* =========================================================
+   2. 数据层（localStorage 作为本地数据库）
+   ========================================================= */
+const STORE_KEY = 'daily-checkin:v1';
+
+function normalize(s) {
+  s = s || {};
+  return {
+    habits: Array.isArray(s.habits) ? s.habits : [],
+    habitLogs: (s.habitLogs && typeof s.habitLogs === 'object') ? s.habitLogs : {},
+    water: (s.water && typeof s.water === 'object') ? s.water : {},
+    workouts: Array.isArray(s.workouts) ? s.workouts : [],
+    txns: Array.isArray(s.txns) ? s.txns : [],
+    waterGoal: Number(s.waterGoal) > 0 ? Number(s.waterGoal) : 2000
+  };
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+}
+
+function defaultState() {
+  const t = todayStr();
+  return normalize({
+    habits: [
+      { id: uid(), name: '早起', emoji: '🌅', createdAt: t },
+      { id: uid(), name: '阅读', emoji: '📖', createdAt: t },
+      { id: uid(), name: '早睡', emoji: '🌙', createdAt: t }
+    ]
+  });
+}
+
+let state = normalize(load() || defaultState());
+let page = 'home';
+
+/* =========================================================
+   3. 业务操作
+   ========================================================= */
+function toggleHabit(id) {
+  const t = todayStr();
+  const list = state.habitLogs[t] || (state.habitLogs[t] = []);
+  const i = list.indexOf(id);
+  if (i >= 0) list.splice(i, 1); else list.push(id);
+  save();
+  render();
+}
+
+function addWater(ml) {
+  const t = todayStr();
+  state.water[t] = Math.max(0, (state.water[t] || 0) + ml);
+  save();
+  render();
+}
+
+function delHabit(id) {
+  if (!confirm('确定删除这个习惯吗？历史打卡记录也会一起删除。')) return;
+  state.habits = state.habits.filter(h => h.id !== id);
+  Object.keys(state.habitLogs).forEach(d => {
+    state.habitLogs[d] = state.habitLogs[d].filter(x => x !== id);
+  });
+  save();
+  render();
+  toast('已删除');
+}
+
+function delRecord(coll, id) {
+  if (!confirm('确定删除这条记录吗？')) return;
+  state[coll] = state[coll].filter(x => x.id !== id);
+  save();
+  render();
+  toast('已删除');
+}
+
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 260);
+  }, 1500);
+}
+
+/* =========================================================
+   4. 首页模块
+   ========================================================= */
+function habitCard() {
+  const t = todayStr();
+  const doneIds = state.habitLogs[t] || [];
+  const count = state.habits.filter(h => doneIds.includes(h.id)).length;
+
+  const body = state.habits.length
+    ? `<div class="habit-chips">${state.habits.map(h => {
+        const on = doneIds.includes(h.id);
+        return `<button class="habit-chip ${on ? 'on' : ''}" data-action="toggle-habit" data-id="${h.id}">
+            <span class="hc-emoji">${h.emoji}</span>
+            <span>${esc(h.name)}</span>
+            ${on ? '<span class="hc-tick">✓</span>' : ''}
+          </button>`;
+      }).join('')}</div>`
+    : `<p class="empty">还没有习惯，去添加一个吧</p>`;
+
+  return `
+  <section class="card">
+    <div class="card-head">
+      <h3>今日习惯</h3>
+      <span class="badge">${count}/${state.habits.length}</span>
+    </div>
+    ${body}
+    <div class="card-foot">
+      <button class="link-btn" data-action="goto" data-page="habits">管理习惯 →</button>
+    </div>
+  </section>`;
+}
+
+function waterCard() {
+  const t = todayStr();
+  const water = state.water[t] || 0;
+  const goal = state.waterGoal;
+  const pct = Math.min(100, Math.round(water / goal * 100));
+  const ok = water >= goal;
+
+  return `
+  <section class="card">
+    <div class="card-head">
+      <h3>喝水</h3>
+      <span class="badge ${ok ? 'ok' : ''}">${water} / ${goal} ml</span>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="water-actions">
+      <button class="w-btn" data-action="water-add" data-ml="250">+250</button>
+      <button class="w-btn" data-action="water-add" data-ml="500">+500</button>
+      <button class="w-btn ghost" data-action="water-add" data-ml="-250">−250</button>
+    </div>
+    <div class="card-foot">
+      <button class="link-btn" data-action="goto" data-page="water">查看记录 →</button>
+    </div>
+  </section>`;
+}
+
+function workoutCard() {
+  const t = todayStr();
+  const todayCount = state.workouts.filter(w => w.date === t).length;
+  const weekCount = state.workouts.filter(w => weekDates().includes(w.date)).length;
+
+  return `
+  <section class="card mini">
+    <div class="card-head">
+      <h3>健身</h3>
+      <span class="mini-ico">💪</span>
+    </div>
+    <p class="mini-big">${todayCount}<span class="unit">次</span></p>
+    <p class="mini-sub">今日训练 · 本周 ${weekCount} 次</p>
+    <button class="btn primary block" data-action="goto" data-page="workout">＋ 记录训练</button>
+  </section>`;
+}
+
+function moneyCard() {
+  const t = todayStr();
+  const list = state.txns.filter(x => x.date === t);
+  const exp = list.filter(x => x.type === 'expense').reduce((s, x) => s + x.amount, 0);
+  const inc = list.filter(x => x.type === 'income').reduce((s, x) => s + x.amount, 0);
+
+  return `
+  <section class="card mini">
+    <div class="card-head">
+      <h3>记账</h3>
+      <span class="mini-ico">💰</span>
+    </div>
+    <p class="mini-big">¥${fmtMoney(exp)}</p>
+    <p class="mini-sub">今日支出${inc ? ` · 收入 ¥${fmtMoney(inc)}` : ''}</p>
+    <button class="btn primary block" data-action="goto" data-page="money">＋ 记一笔</button>
+  </section>`;
+}
+
+function renderHome() {
+  const t = todayStr();
+  const doneIds = state.habitLogs[t] || [];
+  const habitDone = state.habits.filter(h => doneIds.includes(h.id)).length;
+  const water = state.water[t] || 0;
+  const waterOk = water >= state.waterGoal;
+
+  const totalUnits = state.habits.length + 1;
+  const doneUnits = habitDone + (waterOk ? 1 : 0);
+  const pct = totalUnits ? Math.round(doneUnits / totalUnits * 100) : 0;
+
+  return `
+  <header class="home-head">
+    <div>
+      <p class="date-line">${dateLabel(t)}</p>
+      <h1 class="home-title">今日概览</h1>
+      <p class="home-sub">已完成 ${doneUnits} / ${totalUnits} 项</p>
+    </div>
+    <div class="ring" style="--p:${pct}">
+      <svg viewBox="0 0 36 36">
+        <circle class="ring-bg" cx="18" cy="18" r="15.9155"></circle>
+        <circle class="ring-fg" cx="18" cy="18" r="15.9155"></circle>
+      </svg>
+      <span class="ring-text">${pct}%</span>
+    </div>
+  </header>
+
+  <div class="home-wrap">
+    <div class="col-left">
+      ${habitCard()}
+      ${waterCard()}
+    </div>
+    <div class="col-right">
+      ${workoutCard()}
+      ${moneyCard()}
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   5. 习惯页
+   ========================================================= */
+function renderHabits() {
+  const t = todayStr();
+  const doneIds = state.habitLogs[t] || [];
+  const emojis = ['🌅','📖','🌙','💧','🏃','🧘','✍️','🎧','🥗','🚭','💊','🧹','✅','🎯'];
+
+  const rows = state.habits.length
+    ? `<ul class="list">${state.habits.map(h => {
+        const on = doneIds.includes(h.id);
+        return `<li class="list-row">
+          <div class="lr-main">
+            <button class="habit-chip ${on ? 'on' : ''}" data-action="toggle-habit" data-id="${h.id}" style="padding:6px 12px">
+              <span class="hc-emoji">${h.emoji}</span>
+              <span>${esc(h.name)}</span>
+              ${on ? '<span class="hc-tick">✓</span>' : ''}
+            </button>
+          </div>
+          <div class="lr-sub">${on ? '今日已打卡' : '今日未打卡'}</div>
+          <button class="icon-del" data-action="del-habit" data-id="${h.id}">✕</button>
+        </li>`;
+      }).join('')}</ul>`
+    : `<p class="empty">还没有习惯，添加第一个吧</p>`;
+
+  return `
+  <div class="page-head">
+    <h2>习惯打卡</h2>
+    <p class="sub">${dateLabel(t)}</p>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>我的习惯</h3>
+      <span class="badge">${doneIds.length}/${state.habits.length}</span>
+    </div>
+    ${rows}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h3>添加习惯</h3></div>
+    <form data-form="add-habit" class="form">
+      <div class="field-row">
+        <div class="field">
+          <label>图标</label>
+          <input name="emoji" value="✅" maxlength="2" />
+        </div>
+        <div class="field">
+          <label>习惯名称</label>
+          <input name="name" placeholder="例如：早起" required />
+        </div>
+      </div>
+      <div class="chip-group">
+        ${emojis.map(e => `<button type="button" class="chip" data-action="pick-emoji" data-emoji="${e}">${e}</button>`).join('')}
+      </div>
+      <button type="submit" class="btn primary block">添加习惯</button>
+    </form>
+  </section>`;
+}
+
+/* =========================================================
+   6. 喝水页
+   ========================================================= */
+function renderWater() {
+  const t = todayStr();
+  const water = state.water[t] || 0;
+  const goal = state.waterGoal;
+  const pct = Math.min(100, Math.round(water / goal * 100));
+  const ok = water >= goal;
+
+  const recent = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    recent.push(fmtDate(d));
+  }
+
+  return `
+  <div class="page-head">
+    <h2>喝水记录</h2>
+    <p class="sub">${dateLabel(t)}</p>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>今日饮水</h3>
+      <span class="badge ${ok ? 'ok' : ''}">${pct}%</span>
+    </div>
+    <div class="wh-num">
+      <strong>${water}</strong>
+      <span>/ ${goal} ml</span>
+    </div>
+    <div class="bar big" style="margin-top:14px"><i style="width:${pct}%"></i></div>
+    <p class="wh-tip">${ok ? '🎉 今日已达标，保持得不错！' : `还差 ${goal - water} ml 达标`}</p>
+    <div class="water-actions">
+      <button class="w-btn" data-action="water-add" data-ml="250">+250ml</button>
+      <button class="w-btn" data-action="water-add" data-ml="500">+500ml</button>
+      <button class="w-btn ghost" data-action="water-add" data-ml="-250">−250ml</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h3>每日目标</h3></div>
+    <div class="goal-row">
+      <input type="number" data-change="goal" value="${goal}" min="200" step="100" />
+      <span>ml</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h3>最近 7 天</h3></div>
+    <ul class="list">
+      ${recent.map((d, i) => {
+        const v = state.water[d] || 0;
+        return `<li class="list-row" style="padding-right:12px">
+          <div class="lr-main">
+            <span>${i === 0 ? '今天' : shortDate(d)}</span>
+            <span class="tag" style="${v >= goal ? 'background:var(--green-soft);color:var(--green)' : 'background:#F4F7FB;color:var(--muted)'}">${v >= goal ? '已达标' : '未达标'}</span>
+          </div>
+          <div class="lr-sub">${v} ml</div>
+        </li>`;
+      }).join('')}
+    </ul>
+  </section>`;
+}
+
+/* =========================================================
+   7. 健身页
+   ========================================================= */
+function renderWorkout() {
+  const t = todayStr();
+  const weekCount = state.workouts.filter(w => weekDates().includes(w.date)).length;
+  const list = state.workouts
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+  const types = ['跑步', '力量', '拉伸', '球类', '其他'];
+  const feelings = ['轻松', '适中', '有点累', '很累'];
+
+  return `
+  <div class="page-head">
+    <h2>健身打卡</h2>
+    <p class="sub">本周 ${weekCount} 次训练</p>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><h3>新增训练</h3></div>
+    <form data-form="add-workout" class="form">
+      <div class="field">
+        <label>训练类型</label>
+        <div class="chip-group">
+          <input type="hidden" name="type" value="跑步" />
+          ${types.map((x, i) => `<button type="button" class="chip ${i === 0 ? 'on' : ''}" data-value="${x}">${x}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>训练日期</label>
+          <input type="date" name="date" value="${t}" required />
+        </div>
+        <div class="field">
+          <label>时长（分钟）</label>
+          <input type="number" name="duration" min="1" placeholder="30" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>训练内容</label>
+        <input name="content" placeholder="例如：慢跑 5 公里 / 胸肩训练" />
+      </div>
+
+      <div class="field">
+        <label>身体感受</label>
+        <div class="chip-group">
+          <input type="hidden" name="feeling" value="适中" />
+          ${feelings.map((x, i) => `<button type="button" class="chip ${i === 1 ? 'on' : ''}" data-value="${x}">${x}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>备注</label>
+        <input name="note" placeholder="选填" />
+      </div>
+
+      <button type="submit" class="btn primary block">保存训练</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>训练记录</h3>
+      <span class="badge">${state.workouts.length}</span>
+    </div>
+    ${list.length ? `<ul class="list">${list.map(w => `
+      <li class="list-row">
+        <div class="lr-main">
+          <span class="tag">${esc(w.type)}</span>
+          <span>${esc(w.content || '训练')}</span>
+        </div>
+        <div class="lr-sub">${w.date} · ${w.duration} 分钟${w.feeling ? ` · ${esc(w.feeling)}` : ''}</div>
+        ${w.note ? `<div class="lr-note">${esc(w.note)}</div>` : ''}
+        <button class="icon-del" data-action="del-workout" data-id="${w.id}">✕</button>
+      </li>`).join('')}</ul>` : `<p class="empty">还没有训练记录</p>`}
+  </section>`;
+}
+
+/* =========================================================
+   8. 记账页
+   ========================================================= */
+function renderMoney() {
+  const t = todayStr();
+  const dates = weekDates();
+  const weekExp = state.txns
+    .filter(x => x.type === 'expense' && dates.includes(x.date))
+    .reduce((s, x) => s + x.amount, 0);
+
+  const categories = ['餐饮', '交通', '购物', '运动', '娱乐', '医疗', '其他'];
+  const list = state.txns
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+  return `
+  <div class="page-head">
+    <h2>快速记账</h2>
+    <p class="sub">本周支出 ¥${fmtMoney(weekExp)}</p>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><h3>记一笔</h3></div>
+    <form data-form="add-txn" class="form">
+      <div class="field">
+        <label>类型</label>
+        <div class="chip-group">
+          <input type="hidden" name="type" value="expense" />
+          <button type="button" class="chip on" data-value="expense">支出</button>
+          <button type="button" class="chip" data-value="income">收入</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>金额（元）</label>
+        <input type="number" name="amount" step="0.01" min="0.01" placeholder="0.00" inputmode="decimal" required />
+      </div>
+
+      <div class="field">
+        <label>分类</label>
+        <div class="chip-group">
+          <input type="hidden" name="category" value="餐饮" />
+          ${categories.map((x, i) => `<button type="button" class="chip ${i === 0 ? 'on' : ''}" data-value="${x}">${x}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>日期</label>
+        <input type="date" name="date" value="${t}" required />
+      </div>
+
+      <div class="field">
+        <label>备注</label>
+        <input name="note" placeholder="选填" />
+      </div>
+
+      <button type="submit" class="btn primary block">保存记录</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>最近记录</h3>
+      <span class="badge">${state.txns.length}</span>
+    </div>
+    ${list.length ? `<ul class="list">${list.map(x => `
+      <li class="list-row">
+        <div class="lr-main">
+          <span class="tag ${x.type === 'income' ? 'income' : ''}">${x.type === 'income' ? '收入' : '支出'}</span>
+          <span>¥${fmtMoney(x.amount)}</span>
+          <span style="color:var(--muted);font-weight:400;font-size:13px">${esc(x.category)}</span>
+        </div>
+        <div class="lr-sub">${x.date}${x.note ? ` · ${esc(x.note)}` : ''}</div>
+        <button class="icon-del" data-action="del-txn" data-id="${x.id}">✕</button>
+      </li>`).join('')}</ul>` : `<p class="empty">还没有记账记录</p>`}
+  </section>`;
+}
+
+/* =========================================================
+   9. 统计页
+   ========================================================= */
+function renderStats() {
+  const t = todayStr();
+  const dates = weekDates();
+  const elapsed = dates.filter(d => d <= t);
+
+  const slots = state.habits.length * elapsed.length;
+  const doneTotal = elapsed.reduce((sum, d) => {
+    const ids = state.habitLogs[d] || [];
+    return sum + state.habits.filter(h => ids.includes(h.id)).length;
+  }, 0);
+  const rate = slots ? Math.round(doneTotal / slots * 100) : 0;
+
+  const waterDays = dates.filter(d => (state.water[d] || 0) >= state.waterGoal).length;
+  const workoutCount = state.workouts.filter(w => dates.includes(w.date)).length;
+  const totalExpense = state.txns
+    .filter(x => x.type === 'expense' && dates.includes(x.date))
+    .reduce((s, x) => s + x.amount, 0);
+
+  const bars = dates.map(d => {
+    const ids = state.habitLogs[d] || [];
+    const done = state.habits.filter(h => ids.includes(h.id)).length;
+    const p = state.habits.length ? done / state.habits.length : 0;
+    return { d, done, p };
+  });
+
+  const weekday = ['一', '二', '三', '四', '五', '六', '日'];
+
+  return `
+  <div class="page-head">
+    <h2>本周统计</h2>
+    <p class="sub">${shortDate(dates[0])} — ${shortDate(dates[6])}</p>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-num">${rate}<span class="unit">%</span></div>
+      <div class="stat-label">本周习惯完成率</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${waterDays}<span class="unit">天</span></div>
+      <div class="stat-label">喝水达标天数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${workoutCount}<span class="unit">次</span></div>
+      <div class="stat-label">本周训练次数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">¥${fmtMoney(totalExpense)}</div>
+      <div class="stat-label">本周总支出</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><h3>每日习惯完成</h3></div>
+    <div class="bars">
+      ${bars.map((b, i) => `
+        <div class="b">
+          <i class="${b.done > 0 ? 'on' : ''}" style="height:${Math.max(6, Math.round(b.p * 70))}px"></i>
+          <span>${weekday[i]}</span>
+        </div>`).join('')}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h3>本周明细</h3></div>
+    <ul class="list">
+      <li class="list-row" style="padding-right:12px">
+        <div class="lr-main">习惯打卡</div>
+        <div class="lr-sub">共完成 ${doneTotal} 次 / 应完成 ${slots} 次</div>
+      </li>
+      <li class="list-row" style="padding-right:12px">
+        <div class="lr-main">喝水达标</div>
+        <div class="lr-sub">${waterDays} / 7 天达到 ${state.waterGoal}ml</div>
+      </li>
+      <li class="list-row" style="padding-right:12px">
+        <div class="lr-main">训练记录</div>
+        <div class="lr-sub">本周共 ${workoutCount} 次训练</div>
+      </li>
+    </ul>
+  </section>`;
+}
+
+/* =========================================================
+   10. 渲染 & 路由
+   ========================================================= */
+const PAGES = {
+  home: renderHome,
+  habits: renderHabits,
+  water: renderWater,
+  workout: renderWorkout,
+  money: renderMoney,
+  stats: renderStats
+};
+
+function render() {
+  const view = document.getElementById('view');
+  view.innerHTML = (PAGES[page] || renderHome)();
+
+  document.querySelectorAll('#tabbar button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.page === page);
+  });
+}
+
+/* =========================================================
+   11. 事件委托
+   ========================================================= */
+document.addEventListener('click', e => {
+  const actionEl = e.target.closest('[data-action]');
+  if (actionEl) {
+    handleAction(actionEl);
+    return;
+  }
+
+  const chip = e.target.closest('.chip-group .chip');
+  if (chip) {
+    const group = chip.closest('.chip-group');
+    group.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+    chip.classList.add('on');
+    const hidden = group.querySelector('input[type="hidden"]');
+    if (hidden) hidden.value = chip.dataset.value;
+  }
+});
+
+function handleAction(el) {
+  const a = el.dataset.action;
+  switch (a) {
+    case 'goto':
+      page = el.dataset.page;
+      render();
+      window.scrollTo(0, 0);
+      break;
+
+    case 'toggle-habit':
+      toggleHabit(el.dataset.id);
+      break;
+
+    case 'water-add': {
+      const ml = Number(el.dataset.ml);
+      addWater(ml);
+      if (ml > 0) toast(`+${ml}ml`);
+      break;
+    }
+
+    case 'del-habit':
+      delHabit(el.dataset.id);
+      break;
+
+    case 'del-workout':
+      delRecord('workouts', el.dataset.id);
+      break;
+
+    case 'del-txn':
+      delRecord('txns', el.dataset.id);
+      break;
+
+    case 'pick-emoji': {
+      const form = el.closest('form');
+      const inp = form && form.querySelector('input[name="emoji"]');
+      if (inp) {
+        inp.value = el.dataset.emoji;
+        toast('已选择图标');
+      }
+      break;
+    }
+  }
+}
+
+/* 表单提交 */
+document.addEventListener('submit', e => {
+  const form = e.target.closest('form[data-form]');
+  if (!form) return;
+  e.preventDefault();
+
+  const fd = new FormData(form);
+  const kind = form.dataset.form;
+
+  if (kind === 'add-habit') {
+    const name = String(fd.get('name') || '').trim();
+    if (!name) return;
+    state.habits.push({
+      id: uid(),
+      name,
+      emoji: String(fd.get('emoji') || '').trim() || '✅',
+      createdAt: todayStr()
+    });
+    save(); render(); toast('习惯已添加');
+  }
+
+  else if (kind === 'add-workout') {
+    const duration = Number(fd.get('duration')) || 0;
+    if (duration <= 0) return;
+    state.workouts.push({
+      id: uid(),
+      date: fd.get('date') || todayStr(),
+      type: fd.get('type') || '其他',
+      duration,
+      content: String(fd.get('content') || '').trim(),
+      feeling: fd.get('feeling') || '',
+      note: String(fd.get('note') || '').trim()
+    });
+    save(); render(); toast('训练已记录');
+  }
+
+  else if (kind === 'add-txn') {
+    const amount = Number(fd.get('amount'));
+    if (!amount || amount <= 0) return;
+    state.txns.push({
+      id: uid(),
+      type: fd.get('type') || 'expense',
+      amount: Math.round(amount * 100) / 100,
+      category: fd.get('category') || '其他',
+      date: fd.get('date') || todayStr(),
+      note: String(fd.get('note') || '').trim()
+    });
+    save(); render(); toast('记账已保存');
+  }
+});
+
+/* 喝水目标修改 */
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-change="goal"]');
+  if (!el) return;
+  const v = Number(el.value);
+  if (v >= 200) {
+    state.waterGoal = v;
+    save(); render(); toast('目标已更新');
+  } else {
+    el.value = state.waterGoal;
+  }
+});
+
+/* =========================================================
+   12. 启动
+   ========================================================= */
+render();
+</script>
+</body>
+</html>
